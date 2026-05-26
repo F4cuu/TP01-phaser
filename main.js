@@ -1,4 +1,5 @@
 import HelloWorldScene from "./scenes/HelloWorldScene.js";
+import GameOverScene from "./scenes/GameOverScene.js";
 
 const config = {
   type: Phaser.AUTO,
