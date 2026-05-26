@@ -46,10 +46,19 @@ export default class HelloWorldScene extends Phaser.Scene {
 
     this.cursors = this.input.keyboard.createCursorKeys();
 
+    this.inventarioItems = [];
+
+    this.juegoTerminado = false;
+
     this.puntaje = 0;
     this.puntajeTexto = this.add.text(16, 50, `Score: ${this.puntaje}`, {
       fontSize: "32px",
       fill: "#ffffff",
+    }).setScrollFactor(0).setDepth(10);
+
+    this.contadorItemsTexto = this.add.text(16, 85, "C: 0 | T: 0 | R: 0", {
+      fontSize: "20px",
+      fill: "#ffff00",
     }).setScrollFactor(0).setDepth(10);
 
     this.initialTime = 60;
@@ -69,7 +78,7 @@ export default class HelloWorldScene extends Phaser.Scene {
     });
 
     this.creadorItemsEvent = this.time.addEvent({
-      delay: 2000,
+      delay: 1000,
       callback: this.crearItemAleatorio,
       callbackScope: this,
       loop: true,
@@ -77,7 +86,7 @@ export default class HelloWorldScene extends Phaser.Scene {
   }
 
   update() {
-    if (this.initialTime <= 0) {
+    if (this.initialTime <= 0 || this.juegoTerminado) {
       return; 
     }
 
@@ -95,21 +104,25 @@ export default class HelloWorldScene extends Phaser.Scene {
   }
 
   crearItemAleatorio() {
-    if (this.initialTime <= 0) return;
+    if (this.initialTime <= 0 || this.juegoTerminado) return;
 
     const posicionX = Phaser.Math.Between(50, 750);
     const tipoItem = Phaser.Math.Between(1, 3);
     const puntosAleatorios = Phaser.Math.Between(10, 25);
     
     let objetoVisual;
+    let nombreTipo;
 
     if (tipoItem === 1) {
       objetoVisual = this.add.rectangle(posicionX, 0, 30, 30, 0xff0000);
+      nombreTipo = "cuadrado";
     } else if (tipoItem === 2) {
       objetoVisual = this.add.rectangle(posicionX, 0, 25, 25, 0x00ffff);
       objetoVisual.setRotation(Phaser.Math.DegToRad(45));
+      nombreTipo = "rombo";
     } else {
       objetoVisual = this.add.triangle(posicionX, 0, 0, 30, 15, 0, 30, 30, 0x00ff00);
+      nombreTipo = "triangulo";
     }
 
     this.physics.add.existing(objetoVisual, false);
@@ -119,6 +132,7 @@ export default class HelloWorldScene extends Phaser.Scene {
     objetoVisual.body.setCollideWorldBounds(true);
     
     objetoVisual.valorPuntos = puntosAleatorios;
+    objetoVisual.tipoNombre = nombreTipo;
   }
 
   manejarReboteItem(itemObjeto) {
@@ -133,10 +147,37 @@ export default class HelloWorldScene extends Phaser.Scene {
   recolectarItem(jugadorObjeto, itemObjeto) {
     this.puntaje += itemObjeto.valorPuntos;
     this.puntajeTexto.setText(`Score: ${this.puntaje}`);
+
+    this.inventarioItems.push(itemObjeto.tipoNombre);
+
     itemObjeto.destroy();
+
+    this.verificarCondicionVictoria();
+  }
+
+  verificarCondicionVictoria() {
+    let cuentaCuadrados = 0;
+    let cuentaTriangulos = 0;
+    let cuentaRombos = 0;
+
+    for (let i = 0; i < this.inventarioItems.length; i++) {
+      if (this.inventarioItems[i] === "cuadrado") cuentaCuadrados++;
+      if (this.inventarioItems[i] === "triangulo") cuentaTriangulos++;
+      if (this.inventarioItems[i] === "rombo") cuentaRombos++;
+    }
+
+    this.contadorItemsTexto.setText(`C: ${cuentaCuadrados} | T: ${cuentaTriangulos} | R: ${cuentaRombos}`);
+
+    const recolectoDosDeCadaUno = cuentaCuadrados >= 2 && cuentaTriangulos >= 2 && cuentaRombos >= 2;
+
+    if (recolectoDosDeCadaUno) {
+      this.gameWin();
+    }
   }
 
   onSecond() {
+    if (this.juegoTerminado) return;
+
     this.initialTime -= 1;
     if (this.initialTime < 0) this.initialTime = 0;
     this.timerText.setText(`Time: ${this.initialTime}`);
@@ -146,16 +187,36 @@ export default class HelloWorldScene extends Phaser.Scene {
     }
   }
 
-  gameOver() {
-    if (this.timerEvent) {
-      this.timerEvent.remove(false);
-      this.timerEvent = null;
+  gameWin() {
+    this.juegoTerminado = true;
+
+    if (this.timerEvent) this.timerEvent.remove(false);
+    if (this.creadorItemsEvent) this.creadorItemsEvent.remove(false);
+
+    if (this.physics && this.physics.world) {
+      this.physics.pause();
     }
 
-    if (this.creadorItemsEvent) {
-      this.creadorItemsEvent.remove(false);
-      this.creadorItemsEvent = null;
+    if (this.player && this.player.setFillStyle) {
+      this.player.setFillStyle(0x00ff00);
     }
+
+    this.add
+      .text(this.cameras.main.width / 2, this.cameras.main.height / 2, "¡GANASTE!", {
+        fontSize: "64px",
+        fill: "#00ff00",
+        stroke: "#000",
+        strokeThickness: 6,
+      })
+      .setOrigin(0.5)
+      .setDepth(20);
+  }
+
+  gameOver() {
+    this.juegoTerminado = true;
+
+    if (this.timerEvent) this.timerEvent.remove(false);
+    if (this.creadorItemsEvent) this.creadorItemsEvent.remove(false);
 
     if (this.physics && this.physics.world) {
       this.physics.pause();
