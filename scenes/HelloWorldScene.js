@@ -21,10 +21,17 @@ export default class HelloWorldScene extends Phaser.Scene {
     const suelo = this.add.rectangle(400, 580, 800, 40, 0xffffff);
     this.plataformas.add(suelo);
 
-    const plataforma1 = this.add.rectangle(600, 400, 200, 20, 0xffffff);
-    const plataforma2 = this.add.rectangle(200, 300, 200, 20, 0xffffff);
+    const plataforma1 = this.add.rectangle(600, 440, 200, 20, 0xffffff);
+    const plataforma2 = this.add.rectangle(200, 440, 200, 20, 0xffffff);
+    const plataforma3 = this.add.rectangle(400, 310, 220, 20, 0xffffff);
+    const plataforma4 = this.add.rectangle(650, 180, 150, 20, 0xffffff);
+    const plataforma5 = this.add.rectangle(150, 180, 150, 20, 0xffffff);
+    
     this.plataformas.add(plataforma1);
     this.plataformas.add(plataforma2);
+    this.plataformas.add(plataforma3);
+    this.plataformas.add(plataforma4);
+    this.plataformas.add(plataforma5);
 
     const radioPersonaje = 20;
     const personajeCirculo = this.add.circle(400, 100, radioPersonaje, 0x0000ff);
@@ -56,11 +63,6 @@ export default class HelloWorldScene extends Phaser.Scene {
       fill: "#ffffff",
     }).setScrollFactor(0).setDepth(10);
 
-    this.contadorItemsTexto = this.add.text(16, 85, "C: 0 | T: 0 | R: 0", {
-      fontSize: "20px",
-      fill: "#ffff00",
-    }).setScrollFactor(0).setDepth(10);
-
     this.initialTime = 60;
     this.timerText = this.add
       .text(16, 16, `Time: ${this.initialTime}`, {
@@ -78,7 +80,7 @@ export default class HelloWorldScene extends Phaser.Scene {
     });
 
     this.creadorItemsEvent = this.time.addEvent({
-      delay: 1000,
+      delay: 500,
       callback: this.crearItemAleatorio,
       callbackScope: this,
       loop: true,
@@ -156,21 +158,7 @@ export default class HelloWorldScene extends Phaser.Scene {
   }
 
   verificarCondicionVictoria() {
-    let cuentaCuadrados = 0;
-    let cuentaTriangulos = 0;
-    let cuentaRombos = 0;
-
-    for (let i = 0; i < this.inventarioItems.length; i++) {
-      if (this.inventarioItems[i] === "cuadrado") cuentaCuadrados++;
-      if (this.inventarioItems[i] === "triangulo") cuentaTriangulos++;
-      if (this.inventarioItems[i] === "rombo") cuentaRombos++;
-    }
-
-    this.contadorItemsTexto.setText(`C: ${cuentaCuadrados} | T: ${cuentaTriangulos} | R: ${cuentaRombos}`);
-
-    const recolectoDosDeCadaUno = cuentaCuadrados >= 2 && cuentaTriangulos >= 2 && cuentaRombos >= 2;
-
-    if (recolectoDosDeCadaUno) {
+    if (this.puntaje > 100) {
       this.gameWin();
     }
   }
@@ -216,7 +204,12 @@ export default class HelloWorldScene extends Phaser.Scene {
     this.juegoTerminado = true;
 
     if (this.timerEvent) this.timerEvent.remove(false);
-    if (this.creadorItemsEvent) this.creadorItemsEvent.remove(false);
+    this.timerEvent = null;
+
+    if (this.creadorItemsEvent) {
+      this.creadorItemsEvent.remove(false);
+      this.creadorItemsEvent = null;
+    }
 
     if (this.physics && this.physics.world) {
       this.physics.pause();
