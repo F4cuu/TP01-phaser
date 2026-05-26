@@ -54,10 +54,9 @@ export default class HelloWorldScene extends Phaser.Scene {
     this.cursors = this.input.keyboard.createCursorKeys();
 
     this.inventarioItems = [];
-
     this.juegoTerminado = false;
-
     this.puntaje = 0;
+
     this.puntajeTexto = this.add.text(16, 50, `Score: ${this.puntaje}`, {
       fontSize: "32px",
       fill: "#ffffff",
@@ -162,7 +161,6 @@ export default class HelloWorldScene extends Phaser.Scene {
     this.puntajeTexto.setText(`Score: ${this.puntaje}`);
 
     this.inventarioItems.push(itemObjeto.tipoNombre);
-
     itemObjeto.destroy();
 
     this.verificarCondicionVictoria();
@@ -170,7 +168,7 @@ export default class HelloWorldScene extends Phaser.Scene {
 
   verificarCondicionVictoria() {
     if (this.puntaje > 100) {
-      this.gameWin();
+      this.finalizarEscena(true);
     }
   }
 
@@ -182,62 +180,21 @@ export default class HelloWorldScene extends Phaser.Scene {
     this.timerText.setText(`Time: ${this.initialTime}`);
 
     if (this.initialTime <= 0) {
-      this.gameOver();
+      this.finalizarEscena(false);
     }
   }
 
-  gameWin() {
+  finalizarEscena(resultadoVictoria) {
     this.juegoTerminado = true;
 
     if (this.timerEvent) this.timerEvent.remove(false);
     if (this.creadorItemsEvent) this.creadorItemsEvent.remove(false);
 
-    if (this.physics && this.physics.world) {
-      this.physics.pause();
-    }
+    this.physics.pause();
 
-    if (this.player && this.player.setFillStyle) {
-      this.player.setFillStyle(0x00ff00);
-    }
-
-    this.add
-      .text(this.cameras.main.width / 2, this.cameras.main.height / 2, "¡GANASTE!", {
-        fontSize: "64px",
-        fill: "#00ff00",
-        stroke: "#000",
-        strokeThickness: 6,
-      })
-      .setOrigin(0.5)
-      .setDepth(20);
-  }
-
-  gameOver() {
-    this.juegoTerminado = true;
-
-    if (this.timerEvent) this.timerEvent.remove(false);
-    this.timerEvent = null;
-
-    if (this.creadorItemsEvent) {
-      this.creadorItemsEvent.remove(false);
-      this.creadorItemsEvent = null;
-    }
-
-    if (this.physics && this.physics.world) {
-      this.physics.pause();
-    }
-    
-    if (this.player && this.player.setFillStyle) {
-      this.player.setFillStyle(0xff0000);
-    }
-
-    this.add
-      .text(this.cameras.main.width / 2, this.cameras.main.height / 2, "GAME OVER", {
-        fontSize: "64px",
-        fill: "#ff0000",
-        stroke: "#000",
-        strokeThickness: 6,
-      })
-      .setOrigin(0.5)
-      .setDepth(20);
+    this.scene.start("game-over-scene", { 
+      victoria: resultadoVictoria, 
+      puntosFinales: this.puntaje 
+    });
   }
 }

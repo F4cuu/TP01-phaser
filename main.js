@@ -24,7 +24,7 @@ const config = {
       debug: false,
     },
   },
-  scene: [HelloWorldScene],
+  scene: [HelloWorldScene, GameOverScene],
 };
 
 window.game = new Phaser.Game(config);
