@@ -109,22 +109,29 @@ export default class HelloWorldScene extends Phaser.Scene {
     if (this.initialTime <= 0 || this.juegoTerminado) return;
 
     const posicionX = Phaser.Math.Between(50, 750);
-    const tipoItem = Phaser.Math.Between(1, 3);
-    const puntosAleatorios = Phaser.Math.Between(10, 25);
+    const tipoItem = Phaser.Math.Between(1, 4);
     
     let objetoVisual;
     let nombreTipo;
+    let puntosAsignados;
 
     if (tipoItem === 1) {
       objetoVisual = this.add.rectangle(posicionX, 0, 30, 30, 0xff0000);
       nombreTipo = "cuadrado";
+      puntosAsignados = Phaser.Math.Between(10, 25);
     } else if (tipoItem === 2) {
       objetoVisual = this.add.rectangle(posicionX, 0, 25, 25, 0x00ffff);
       objetoVisual.setRotation(Phaser.Math.DegToRad(45));
       nombreTipo = "rombo";
-    } else {
+      puntosAsignados = Phaser.Math.Between(10, 25);
+    } else if (tipoItem === 3) {
       objetoVisual = this.add.triangle(posicionX, 0, 0, 30, 15, 0, 30, 30, 0x00ff00);
       nombreTipo = "triangulo";
+      puntosAsignados = Phaser.Math.Between(10, 25);
+    } else {
+      objetoVisual = this.add.circle(posicionX, 0, 15, 0xff0000);
+      nombreTipo = "obstaculo";
+      puntosAsignados = -67;
     }
 
     this.physics.add.existing(objetoVisual, false);
@@ -133,15 +140,19 @@ export default class HelloWorldScene extends Phaser.Scene {
     objetoVisual.body.setBounce(0.3, 0.3);
     objetoVisual.body.setCollideWorldBounds(true);
     
-    objetoVisual.valorPuntos = puntosAleatorios;
+    objetoVisual.valorPuntos = puntosAsignados;
     objetoVisual.tipoNombre = nombreTipo;
   }
 
   manejarReboteItem(itemObjeto) {
     if (itemObjeto.body.blocked.down || itemObjeto.body.touching.down) {
-      itemObjeto.valorPuntos -= 5;
-      if (itemObjeto.valorPuntos <= 0) {
+      if (itemObjeto.tipoNombre === "obstaculo") {
         itemObjeto.destroy();
+      } else {
+        itemObjeto.valorPuntos -= 5;
+        if (itemObjeto.valorPuntos <= 0) {
+          itemObjeto.destroy();
+        }
       }
     }
   }
